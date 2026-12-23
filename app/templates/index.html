@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e18">
+    <title>Website Security Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">⌁</div>
+            <div>
+                <strong>SECURITY<span>SCAN</span></strong>
+                <small>WEBSITE INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+        <a class="nav-item" href="#scanner"><span>⌕</span> Website Scanner</a>
+        <a class="nav-item" href="#results"><span>◈</span> Scan Results</a>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <div>
+                <strong>Scanner operational</strong>
+                <small>Passive analysis engine</small>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">SECURITY WORKSPACE / OVERVIEW</div>
+                <h1>Website Security Dashboard</h1>
+                <p class="subheading">Assess website security through passive security analysis.</p>
+            </div>
+            <div class="top-status"><span></span> SYSTEM READY</div>
+        </header>
+
+        <section class="welcome-panel">
+            <div class="welcome-copy">
+                <div class="eyebrow">WEBSITE SECURITY INTELLIGENCE</div>
+                <h2>Know your website's<br><span>security posture.</span></h2>
+                <p>Run a security assessment to identify potential risks, exposed information and security misconfigurations.</p>
+                <a href="#scanner" class="text-link">Start a security assessment <span>→</span></a>
+            </div>
+            <div class="shield-art">
+                <div class="shield-ring ring-one"></div>
+                <div class="shield-ring ring-two"></div>
+                <div class="shield">⬡</div>
+                <div class="shield-check">✓</div>
+            </div>
+        </section>
+
+        <section class="section" id="scanner">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">NEW ASSESSMENT</div>
+                    <h2>Website Scanner</h2>
+                </div>
+                <span class="section-tag">PASSIVE SCAN</span>
+            </div>
+
+            <form id="scan-form" class="scan-form">
+                <div class="url-field">
+                    <span>⌕</span>
+                    <input id="url-input" type="text"
+                        placeholder="Enter website URL (e.g. https://example.com)"
+                        autocomplete="url" required>
+                </div>
+                <button id="scan-button" type="submit">
+                    <span class="button-icon">↗</span>
+                    <span id="button-label">Run Scan</span>
+                </button>
+            </form>
+
+            <div class="scan-hint">
+                <span>ⓘ</span>
+                Only scan websites you own or have permission to assess.
+            </div>
+
+            <div id="scan-error" class="error-message hidden"></div>
+
+            <div id="scan-progress" class="progress-panel hidden">
+                <div class="spinner"></div>
+                <div>
+                    <strong>Assessment in progress</strong>
+                    <small>Analyzing publicly available security information…</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="section results-section hidden" id="results">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">ASSESSMENT OUTPUT</div>
+                    <h2>Scan Overview</h2>
+                </div>
+                <span id="scan-status" class="section-tag">COMPLETED</span>
+            </div>
+
+            <div class="metrics-grid">
+                <article class="metric-card score-card">
+                    <div class="metric-label">SECURITY SCORE</div>
+                    <div class="score-content">
+                        <div class="score-circle" id="score-circle">
+                            <div><strong id="score-value">--</strong><small>/ 100</small></div>
+                        </div>
+                        <div>
+                            <strong id="score-caption">Assessment score</strong>
+                            <p>Higher scores indicate stronger observed security controls.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">SECURITY VERDICT</div>
+                    <div class="metric-value" id="verdict-value">--</div>
+                    <div class="metric-note">Overall assessment</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">TOTAL FINDINGS</div>
+                    <div class="metric-value" id="findings-value">--</div>
+                    <div class="metric-note">Observations identified</div>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">SCAN STATUS</div>
+                    <div class="metric-value status-value" id="status-value">--</div>
+                    <div class="metric-note">Assessment execution</div>
+                </article>
+            </div>
+
+            <div class="result-meta" id="result-meta"></div>
+
+            <div class="findings-panel">
+                <div class="findings-heading">
+                    <div>
+                        <div class="eyebrow">TECHNICAL ANALYSIS</div>
+                        <h3>Security Findings</h3>
+                    </div>
+                    <span id="finding-total" class="count-pill">0 findings</span>
+                </div>
+                <div id="findings-list" class="findings-list"></div>
+            </div>
+
+            <div class="disclaimer">
+                <strong>Assessment disclaimer</strong>
+                <p>This tool performs passive security checks using publicly accessible information and available external services. Findings are indicative and do not guarantee that a website is secure or insecure. A completed scan does not replace a professional security audit.</p>
+            </div>
+        </section>
+
+        <footer>
+            <span>WEBSITE SECURITY SCANNER</span>
+            <span>Built for passive security assessment · 2026</span>
+        </footer>
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

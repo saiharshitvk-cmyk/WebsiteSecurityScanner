@@ -24,6 +24,7 @@ from flask import (
     jsonify,
     request,
     session,
+    render_template,
 )
 
 from app.models import Scan, Finding
@@ -32,7 +33,9 @@ from app.scanner import run_scan
 
 
 scanner_bp = Blueprint("scanner", __name__)
-
+@scanner_bp.route("/")
+def home():
+    return render_template("index.html")
 
 def admin_required(view):
     """Allow access only to authenticated administrators."""
@@ -162,6 +165,7 @@ def start_scan():
         "security_score": scan.security_score,
         "verdict": scan.verdict,
         "findings_count": len(result["findings"]),
+        "findings": result["findings"],
         "virustotal_status": result["virustotal"]["status"],
         "virustotal_stats": result["virustotal"]["stats"],
         "error": result["error"],

@@ -105,6 +105,7 @@ function renderFindings(findings) {
 // VIRUSTOTAL
 // --------------------------------------------------
 
+
 function renderVirusTotal(data) {
     let vtPanel = document.getElementById("virustotal-panel");
 
@@ -121,13 +122,17 @@ function renderVirusTotal(data) {
         );
     }
 
-    const vtStatus = data.virustotal_status || "Unavailable";
-    const vtStats = data.virustotal_stats;
+    const vt = data.virustotal || {};
+
+    const vtStatus = vt.status || "Unavailable";
+    const vtMessage = vt.message || "No reputation statistics are currently available.";
+    const vtStats = vt.stats;
 
     if (vtStats && typeof vtStats === "object") {
         vtPanel.innerHTML = `
             <h3>VirusTotal URL Reputation</h3>
             <p>Status: <strong>${escapeHTML(vtStatus)}</strong></p>
+            <p>${escapeHTML(vtMessage)}</p>
 
             <div class="vt-stats">
                 <div>Harmless: <strong>${escapeHTML(vtStats.harmless ?? 0)}</strong></div>
@@ -141,7 +146,7 @@ function renderVirusTotal(data) {
         vtPanel.innerHTML = `
             <h3>VirusTotal URL Reputation</h3>
             <p>Status: <strong>${escapeHTML(vtStatus)}</strong></p>
-            <p>No reputation statistics are currently available.</p>
+            <p>${escapeHTML(vtMessage)}</p>
         `;
     }
 }

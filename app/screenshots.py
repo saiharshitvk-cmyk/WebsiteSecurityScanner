@@ -1,11 +1,14 @@
 
 import hashlib
+import logging
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 from app.checks import validate_url
 
+
+logger = logging.getLogger(__name__)
 
 SCREENSHOT_DIR = (
     Path(__file__).resolve().parent.parent
@@ -75,7 +78,10 @@ def capture_screenshot(url):
             finally:
                 browser.close()
 
+        logger.info("Screenshot successfully saved: %s", screenshot_path)
+
         return str(screenshot_path), None
 
     except Exception:
+        logger.exception("Screenshot capture failed for target URL.")
         return None, "Screenshot capture failed."

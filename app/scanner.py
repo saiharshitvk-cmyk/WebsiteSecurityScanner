@@ -52,6 +52,7 @@ def calculate_verdict(score):
     return "Critical"
 
 
+
 def run_scan(url):
     """Run passive website checks and VirusTotal reputation lookup."""
 
@@ -89,7 +90,13 @@ def run_scan(url):
             "verdict": "Inconclusive",
             "virustotal": virustotal_result,
             "error": error,
+            "screenshot_path": None,
+            "screenshot_error": "Screenshot unavailable because the webpage could not be fetched.",
         }
+
+    # Initialize screenshot values for every content type.
+    screenshot_path = None
+    screenshot_error = "Screenshot skipped because the response is not HTML."
 
     try:
         findings.extend(check_security_headers(response))

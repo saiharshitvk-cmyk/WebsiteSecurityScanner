@@ -32,12 +32,7 @@ def capture_screenshot(url):
         SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                executable_path=(
-                    r"C:\Program Files\Google\Chrome\Application\chrome.exe"
-                ),
-                headless=True,
-            )
+            browser = p.chromium.launch(headless=True)
 
             try:
                 context = browser.new_context(

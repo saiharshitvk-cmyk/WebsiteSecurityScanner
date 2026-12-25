@@ -1,12 +1,28 @@
+
+import hashlib
+import hmac
+from functools import wraps
 from io import BytesIO
 from xml.sax.saxutils import escape
 
-from flask import send_file
+from flask import (
+    Blueprint,
+    current_app,
+    jsonify,
+    render_template,
+    request,
+    send_file,
+    send_from_directory,
+    session,
+)
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import (
+    getSampleStyleSheet,
+    ParagraphStyle,
+)
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -15,27 +31,20 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-import hmac
-from functools import wraps
 
-from flask import (
-    Blueprint,
-    current_app,
-    jsonify,
-    request,
-    session,
-    render_template,
-)
-
-from app.models import Scan, Finding
 from app.extensions import db
+from app.models import Scan, Finding
 from app.scanner import run_scan
+from app.screenshots import SCREENSHOT_DIR
 
 
 scanner_bp = Blueprint("scanner", __name__)
+
+
 @scanner_bp.route("/")
 def home():
     return render_template("index.html")
+
 
 def admin_required(view):
     """Allow access only to authenticated administrators."""
@@ -195,6 +204,38 @@ def scan_history():
     ])
 
 
+@scanner_bp.route(
+    "/api/scans/<int:scan_id>/screenshot",
+    methods=["GET"]
+)
+def get_scan_screenshot(scan_id):
+    """Serve the screenshot associated with a saved scan."""
+
+    scan = db.session.get(Scan, scan_id)
+
+    if scan is None:
+        return jsonify({
+            "error": "Scan not found."
+        }), 404
+
+    screenshot_name = hashlib.sha256(
+        scan.url.encode("utf-8")
+    ).hexdigest() + ".png"
+
+    screenshot_path = SCREENSHOT_DIR / screenshot_name
+
+    if not screenshot_path.is_file():
+        return jsonify({
+            "error": "Screenshot not available."
+        }), 404
+
+    return send_from_directory(
+        str(SCREENSHOT_DIR),
+        screenshot_name,
+        mimetype="image/png",
+    )
+
+
 @scanner_bp.route("/api/scans/<int:scan_id>", methods=["GET"])
 @admin_required
 def scan_details(scan_id):
@@ -249,8 +290,10 @@ def delete_scan(scan_id):
 
 def pdf_safe_text(value):
     """Escape text safely for ReportLab paragraphs."""
+
     text = str(value if value is not None else "Not provided")
     text = text.encode("latin-1", "replace").decode("latin-1")
+
     return escape(text).replace("\n", "<br/>")
 
 
@@ -260,7 +303,9 @@ def download_scan_pdf(scan_id):
     scan = db.session.get(Scan, scan_id)
 
     if scan is None:
-        return jsonify({"error": "Scan not found."}), 404
+        return jsonify({
+            "error": "Scan not found."
+        }), 404
 
     buffer = BytesIO()
 
@@ -303,10 +348,19 @@ def download_scan_pdf(scan_id):
     )
 
     story = [
-        Paragraph("Website Security Assessment Report", title_style),
-        Paragraph("Website Security Scanner", body_style),
+        Paragraph(
+            "Website Security Assessment Report",
+            title_style
+        ),
+        Paragraph(
+            "Website Security Scanner",
+            body_style
+        ),
         Spacer(1, 15),
-        Paragraph("Scan Overview", heading_style),
+        Paragraph(
+            "Scan Overview",
+            heading_style
+        ),
     ]
 
     overview = [
@@ -330,8 +384,18 @@ def download_scan_pdf(scan_id):
     )
 
     overview_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#EAF0F6")),
-        ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#17365D")),
+        (
+            "BACKGROUND",
+            (0, 0),
+            (0, -1),
+            colors.HexColor("#EAF0F6")
+        ),
+        (
+            "TEXTCOLOR",
+            (0, 0),
+            (0, -1),
+            colors.HexColor("#17365D")
+        ),
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), 9),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
@@ -343,7 +407,9 @@ def download_scan_pdf(scan_id):
     ]))
 
     story.append(overview_table)
-    story.append(Paragraph("Security Findings", heading_style))
+    story.append(
+        Paragraph("Security Findings", heading_style)
+    )
 
     if not scan.findings:
         story.append(Paragraph(
@@ -375,7 +441,10 @@ def download_scan_pdf(scan_id):
 
         story.append(Spacer(1, 8))
 
-    story.append(Paragraph("Disclaimer", heading_style))
+    story.append(
+        Paragraph("Disclaimer", heading_style)
+    )
+
     story.append(Paragraph(
         "This report contains results from passive security checks "
         "performed using publicly accessible information and available "
@@ -388,11 +457,13 @@ def download_scan_pdf(scan_id):
         canvas.saveState()
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.grey)
+
         canvas.drawRightString(
             A4[0] - 18 * mm,
             10 * mm,
             f"Page {doc.page}",
         )
+
         canvas.restoreState()
 
     document.build(

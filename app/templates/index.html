@@ -23,6 +23,7 @@
         <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
         <a class="nav-item" href="#scanner"><span>⌕</span> Website Scanner</a>
         <a class="nav-item" href="#results"><span>◈</span> Scan Results</a>
+        <a class="nav-item" href="#admin"><span>⚙</span> Admin</a>
 
         <div class="sidebar-bottom">
             <div class="status-dot"></div>
@@ -154,6 +155,105 @@
             <div class="disclaimer">
                 <strong>Assessment disclaimer</strong>
                 <p>This tool performs passive security checks using publicly accessible information and available external services. Findings are indicative and do not guarantee that a website is secure or insecure. A completed scan does not replace a professional security audit.</p>
+            </div>
+        </section>
+
+        <!-- ADMIN SECTION -->
+        <section class="section hidden" id="admin">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">RESTRICTED WORKSPACE</div>
+                    <h2>Administrator Panel</h2>
+                </div>
+                <span class="section-tag">ADMIN ACCESS</span>
+            </div>
+
+            <!-- Admin Login -->
+            <div id="admin-login-panel" class="findings-panel">
+                <h3>Administrator Login</h3>
+                <p class="subheading">Sign in to access saved security assessment reports.</p>
+
+                <form id="admin-login-form">
+                    <div class="url-field">
+                        <input
+                            id="admin-username"
+                            type="text"
+                            placeholder="Admin username"
+                            autocomplete="username"
+                            required>
+                    </div>
+
+                    <div class="url-field" style="margin-top: 12px;">
+                        <input
+                            id="admin-password"
+                            type="password"
+                            placeholder="Admin password"
+                            autocomplete="current-password"
+                            required>
+                    </div>
+
+                    <button type="submit" id="admin-login-button" style="margin-top: 15px;">
+                        Sign In
+                    </button>
+                </form>
+
+                <div id="admin-login-error" class="error-message hidden"></div>
+            </div>
+
+            <!-- Admin Report History -->
+            <div id="admin-dashboard" class="hidden">
+                <div class="section-heading">
+                    <div>
+                        <div class="eyebrow">SAVED ASSESSMENTS</div>
+                        <h3>Report History</h3>
+                    </div>
+
+                    <button type="button" id="admin-logout-button">
+                        Logout
+                    </button>
+                </div>
+
+                <div id="admin-history-error" class="error-message hidden"></div>
+
+                <div class="findings-panel">
+                    <div id="admin-history-loading" class="hidden">
+                        Loading saved reports...
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table id="admin-history-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th>Scan ID</th>
+                                    <th>Website</th>
+                                    <th>Date</th>
+                                    <th>Score</th>
+                                    <th>Verdict</th>
+                                    <th>Status</th>
+                                    <th>Findings</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-history-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="admin-history-empty" class="hidden">
+                        No saved reports are available.
+                    </div>
+                </div>
+
+                <!-- Selected Report Details -->
+                <div id="admin-report-details" class="findings-panel hidden" style="margin-top: 20px;">
+                    <div class="findings-heading">
+                        <h3>Report Details</h3>
+                        <button type="button" id="close-report-details">
+                            Close
+                        </button>
+                    </div>
+
+                    <div id="admin-report-content"></div>
+                </div>
             </div>
         </section>
 

@@ -106,6 +106,7 @@ function renderFindings(findings) {
 // --------------------------------------------------
 
 
+
 function renderVirusTotal(data) {
     let vtPanel = document.getElementById("virustotal-panel");
 
@@ -122,11 +123,10 @@ function renderVirusTotal(data) {
         );
     }
 
-    const vt = data.virustotal || {};
-
-    const vtStatus = vt.status || "Unavailable";
-    const vtMessage = vt.message || "No reputation statistics are currently available.";
-    const vtStats = vt.stats;
+    const vtStatus = data.virustotal_status || "Unavailable";
+    const vtMessage = data.virustotal_message ||
+        "No reputation statistics are currently available.";
+    const vtStats = data.virustotal_stats;
 
     if (vtStats && typeof vtStats === "object") {
         vtPanel.innerHTML = `
@@ -150,6 +150,7 @@ function renderVirusTotal(data) {
         `;
     }
 }
+
 
 // --------------------------------------------------
 // MAIN SCAN RESULTS

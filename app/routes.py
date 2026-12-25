@@ -177,6 +177,7 @@ def start_scan():
         "findings": result["findings"],
         "virustotal_status": result["virustotal"]["status"],
         "virustotal_stats": result["virustotal"]["stats"],
+        "virustotal_message": result["virustotal"]["message"],
         "error": result["error"],
         "screenshot_available": bool(result.get("screenshot_path")),
         "screenshot_error": result.get("screenshot_error"),

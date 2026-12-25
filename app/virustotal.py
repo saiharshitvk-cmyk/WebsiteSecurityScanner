@@ -1,5 +1,6 @@
 
 import base64
+import logging
 import os
 
 import requests
@@ -14,6 +15,8 @@ def check_virustotal(url):
     api_key = os.getenv("VIRUSTOTAL_API_KEY")
 
     if not api_key:
+        logging.error("VirusTotal API key is not configured.")
+
         return {
             "status": "Unavailable",
             "message": "VirusTotal API key is not configured.",
@@ -41,6 +44,8 @@ def check_virustotal(url):
             }
 
         if response.status_code == 429:
+            logging.warning("VirusTotal API rate limit reached.")
+
             return {
                 "status": "Unavailable",
                 "message": "VirusTotal API rate limit reached.",
@@ -107,15 +112,28 @@ def check_virustotal(url):
             "stats": stats,
         }
 
-    except requests.Timeout:
+    except requests.HTTPError as exc:
+        status_code = (
+            exc.response.status_code
+            if exc.response is not None
+            else "Unknown"
+        )
+
+        logging.exception(
+            "VirusTotal HTTP error: %s",
+            status_code,
+        )
+
         return {
             "status": "Unavailable",
-            "message": "VirusTotal request timed out.",
+            "message": f"VirusTotal returned HTTP {status_code}.",
             "findings": [],
             "stats": None,
         }
 
     except requests.RequestException:
+        logging.exception("VirusTotal connection error")
+
         return {
             "status": "Unavailable",
             "message": "VirusTotal service could not be reached.",
@@ -124,6 +142,8 @@ def check_virustotal(url):
         }
 
     except (ValueError, TypeError, AttributeError):
+        logging.exception("VirusTotal response parsing error")
+
         return {
             "status": "Unavailable",
             "message": "Invalid response received from VirusTotal.",

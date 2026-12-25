@@ -12,7 +12,7 @@ VIRUSTOTAL_URL = "https://www.virustotal.com/api/v3/urls"
 def check_virustotal(url):
     """Look up an existing URL reputation report on VirusTotal."""
 
-    api_key = os.getenv("VIRUSTOTAL_API_KEY")
+    api_key = (os.getenv("VIRUSTOTAL_API_KEY") or "").strip()
 
     if not api_key:
         logging.error("VirusTotal API key is not configured.")
